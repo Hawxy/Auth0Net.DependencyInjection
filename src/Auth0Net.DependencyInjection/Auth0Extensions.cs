@@ -8,6 +8,8 @@ using Auth0Net.DependencyInjection.Organizations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Auth0Net.DependencyInjection;
 
@@ -114,7 +116,7 @@ public static class Auth0Extensions
             return;
 
         services.AddSingleton<Auth0FusionCacheMarker>();
-        services.AddFusionCache(Constants.FusionCacheInstance);
+        services.AddFusionCache(Constants.FusionCacheInstance).WithMemoryLocker(new AsyncKeyedMemoryLocker());
     }
 
     /// <summary>

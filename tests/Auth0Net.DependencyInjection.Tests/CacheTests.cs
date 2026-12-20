@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 
 namespace Auth0Net.DependencyInjection.Tests;
 
@@ -170,7 +171,7 @@ public class CacheTests
     {
         public IFusionCache GetCache(string cacheName)
         {
-            return new FusionCache(new FusionCacheOptions());
+            return new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
         }
 
         public IFusionCache GetCacheOrNull(string cacheName)
@@ -186,13 +187,13 @@ public class CacheTests
         public IFusionCache GetCache(string cacheName)
         {
             LastRequestedCacheName = cacheName;
-            return new FusionCache(new FusionCacheOptions());
+            return new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
         }
 
         public IFusionCache GetCacheOrNull(string cacheName)
         {
             LastRequestedCacheName = cacheName;
-            return new FusionCache(new FusionCacheOptions());
+            return new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
         }
     }
 }
