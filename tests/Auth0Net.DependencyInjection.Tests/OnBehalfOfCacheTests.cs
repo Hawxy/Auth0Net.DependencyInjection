@@ -1,13 +1,3 @@
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Threading;
-using System.Threading.Tasks;
 using Auth0.AuthenticationApi;
 using Auth0.AuthenticationApi.Models;
 using Auth0.Core.Exceptions;
@@ -19,8 +9,19 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 using ZiggyCreatures.Caching.Fusion;
+using ZiggyCreatures.Caching.Fusion.Locking.AsyncKeyed;
 using ZiggyCreatures.Caching.Fusion.Serialization;
 
 namespace Auth0Net.DependencyInjection.Tests;
@@ -156,7 +157,7 @@ public sealed class OnBehalfOfCacheTests : IDisposable
     [InlineData(true, 1)]
     public async Task DistributedCache_IsOnlyUsed_WhenEnabled(bool useDistributedCache, int expectedWrites)
     {
-        using var fusionCache = new FusionCache(new FusionCacheOptions { EnableSyncEventHandlersExecution = true });
+        using var fusionCache = new FusionCache(new FusionCacheOptions { EnableSyncEventHandlersExecution = true }, memoryLocker: new AsyncKeyedMemoryLocker());
         fusionCache.SetupDistributedCache(new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions())), new TestJsonSerializer());
 
         var writes = 0;
@@ -177,7 +178,7 @@ public sealed class OnBehalfOfCacheTests : IDisposable
     [Fact]
     public async Task OnBehalfOfFusionCacheResolver_TakesPrecedence()
     {
-        using var oboCache = new FusionCache(new FusionCacheOptions());
+        using var oboCache = new FusionCache(new FusionCacheOptions(), memoryLocker: new AsyncKeyedMemoryLocker());
         var cache = CreateTokenCache(_fusionCache, new Auth0OnBehalfOfConfiguration
         {
             ClientId = ClientId,
